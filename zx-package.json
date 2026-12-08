@@ -20,5 +20,9 @@
       "openssl.c",
       "prepare-android.sh"
     ]
-  }
+  },
+  "assets": [
+    "audit/README.md",
+    "audit/report.json"
+  ]
 }

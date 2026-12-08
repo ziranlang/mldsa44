@@ -1,0 +1,71 @@
+# ML-DSA-44 source security audit
+
+An internal authored source review of this module, kept separate from tests,
+benchmarks and self-reporting. It records what was reviewed, the findings with
+line and run evidence, and the limits of the review. This is not an external
+independent audit and makes no such claim.
+
+## Scope and method
+
+Reviewed files (SHA-256 in report.json): keys.ts, openssl.c, web.ts,
+service.json, prepare-android.sh, zx-package.json at commit
+e3f282a311a58e764683fccb7cf0e88f4afddc2a. The review covered the native,
+browser and Android provider boundaries, request parsing and length limits,
+key handling and cleansing, dependency pinning and the algorithm level.
+
+Method: full line review of each file, then focused verification. Native
+boundary probes through the public API checked accepted/rejected behavior for
+correct-length, wrong-length, malformed and forged inputs (desktop_run
+c9bac0398b3f4b3842ff3f53bca8db6be4ee); the cross-implementation matrix verified that @noble/post-quantum
+and the native OpenSSL provider verify each other's ML-DSA-44 signatures in
+both directions (desktop_run 67fe2b2d8745c70c4e3b3573feb29c301ca2); all four module C providers compile
+clean with -Wall -Wextra (desktop_run 930870bc8f4b9bbecc94686eb9922e2324e2). No exploit or reproduction
+work was performed and none is needed here.
+
+## Findings
+
+See report.json for the machine-readable list with evidence. Summary:
+
+- MLDSA44-1 (low, open): a wrong-length signature fails the request with
+  error 'request' (client-side length check in keys.ts and the exact-length
+  decode in openssl.c), while modules/oqs reports the same input as
+  valid:false. Both are safe; the divergence matters to shared envelope code
+  and is left for the parent to normalize deliberately.
+- MLDSA44-2 (low, accepted): hex transport and JS strings retain secret
+  copies that cannot be zeroized; the native provider cleanses its private
+  key, signature and message buffers and the browser provider wipes its byte
+  arrays, but strings persist until garbage collection. Documented in the
+  module README.
+- MLDSA44-3 (low, accepted): prepare-android.sh selects the newest installed
+  NDK instead of pinning a revision. The OpenSSL 3.5.10 archive is
+  digest-pinned and verified before extraction.
+- MLDSA44-4 (low, open): no standing test suite ships with this module; the
+  interop and boundary evidence above comes from review probes that were
+  removed after the audit.
+- MLDSA44-5 (info, accepted): FIPS 204 errata (2026-07-31) items are
+  provider-internal; whether the pinned OpenSSL and Noble versions incorporate
+  them was not verified line by line (a recorded comparison gap).
+
+## Exclusions
+
+- Third-party internals (OpenSSL 3.5.10, @noble/post-quantum 0.7.1) were not
+  line-audited; they are pinned dependencies verified behaviorally at this
+  integration boundary.
+- No side-channel, timing, fuzzing or penetration testing was performed; the
+  owner scoped this audit to source review with safe accepted/rejected
+  coverage.
+- Standards facts: the NIST project and FIPS 204 pages were fetched and
+  inspected directly on 2026-12-08; NIST IR 8547 and the CNSA 2.0/CSfC status
+  rest on the coordinator same-day official-page evidence (the NSA FAQ fetch
+  returned 403, so annex documents were used instead of the full FAQ).
+- The mesh envelope, key persistence and transport layers are owned elsewhere
+  and were not reviewed here.
+
+## Verification log
+
+- desktop_run c9bac0398b3f4b3842ff3f53bca8db6be4ee: native boundary probes through the public API
+  (6 checks, including the wrong-length signature divergence).
+- desktop_run 67fe2b2d8745c70c4e3b3573feb29c301ca2: cross-implementation matrix; noble and native
+  ML-DSA-44 signatures verify in both directions.
+- desktop_run 930870bc8f4b9bbecc94686eb9922e2324e2: all four module C providers compile clean with
+  -Wall -Wextra against the pinned OpenSSL 3.5.10 headers.

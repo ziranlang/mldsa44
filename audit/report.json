@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "module": "mldsa44",
+  "audit_kind": "source-review",
+  "reviewer": "Codex-assisted internal review",
+  "reviewed_at": "2026-12-08",
+  "source_commit": "e3f282a311a58e764683fccb7cf0e88f4afddc2a",
+  "source_files": {
+    "keys.ts": "079d97a9429fd2894aabb6e9cb811e7c368ef110989bca40bc1589d2efa0698c",
+    "openssl.c": "b6177f5a03d54ffa4b44d94e1be467a207920f054d9a622f0cb567a5222850b3",
+    "web.ts": "e2c7af515025279e6765ed10da13eb780d93f5d7f5b151ae7ba5fb6bcd0341da",
+    "service.json": "f1cfbe430c80e305f8e9b6c5e08a6e707d76c7ba3c5c753642c22681b10a5a82",
+    "prepare-android.sh": "cc61efc3a26095522d22e8ac2234e13ef9492a1f3080c2b2bd44bf16ef02fe1d",
+    "zx-package.json": "63b850f19bbbad80126f66968a471311ef960f54d967c9dac6084126c8d2795c"
+  },
+  "status": "reviewed-with-findings",
+  "findings": [
+    {
+      "id": "MLDSA44-1",
+      "severity": "low",
+      "status": "open",
+      "title": "Wrong-length signatures fail the request while the oqs module reports the same input as valid:false",
+      "files": [
+        "keys.ts",
+        "openssl.c"
+      ],
+      "evidence": "keys.ts verify() rejects a signature that is not exactly 4,840 hex characters with {ok:false,error:'request'} before any provider call; openssl.c sets error='request' (line 141) and decode() requires the exact 2,420-byte length (line 48 length check, line 146-147 signature decode), so a wrong-length signature is a request failure rather than a verification result. A correct-length forged signature correctly yields {ok:true,valid:false} (EVP_PKEY_verify branch). The modules/oqs provider instead maps any 0..2,420-byte signature to valid:false (recorded there as OQS-2); the divergence was confirmed by the native boundary probe (desktop_run c9bac0398b3f4b3842ff3f53bca8db6be4ee). Both semantics are safe individually, but shared envelope code cannot treat the two ML-DSA-44 providers interchangeably.",
+      "recommendation": "Parent decision: normalize the two ML-DSA-44 modules' verify semantics in one deliberate change, or keep both documented and normalize at the mesh envelope layer. No unilateral change was made from this audit."
+    },
+    {
+      "id": "MLDSA44-2",
+      "severity": "low",
+      "status": "accepted",
+      "title": "Secret material persists in JavaScript strings and serialized requests",
+      "files": [
+        "keys.ts",
+        "web.ts",
+        "openssl.c"
+      ],
+      "evidence": "Guest secrets travel as hex strings inside JSON requests (keys.ts invoke/sign/verify); the browser provider wipes its internal Uint8Array buffers in finally blocks (priv, sig, message) but the request and reply strings remain until garbage collection. cleanse()-style erasure does not exist for JS strings. The native provider cleanses the expanded private key, signature and message buffers on every exit path (OPENSSL_cleanse at the done label), and the browser provider zeroes the same byte arrays. README.md documents the same limitation.",
+      "recommendation": "Documented runtime limitation; keep long-lived secrets in guest arrays and erase them before release. Matches OQS-3 in modules/oqs."
+    },
+    {
+      "id": "MLDSA44-3",
+      "severity": "low",
+      "status": "accepted",
+      "title": "Android dependency build selects the newest installed NDK instead of pinning a revision",
+      "files": [
+        "prepare-android.sh"
+      ],
+      "evidence": "prepare-android.sh resolves the NDK with ls -d followed by sort -V and tail -1 when ANDROID_NDK_HOME is unset (line 14), so the pinned OpenSSL 3.5.10 cross-build result depends on the host NDK state. The OpenSSL archive itself is digest-pinned (version 3.5.10, digest 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03 verified with sha256sum -c before extraction).",
+      "recommendation": "Pin or record the NDK revision used for release builds; a build-environment decision for the owner or build owner. Matches OQS-5."
+    },
+    {
+      "id": "MLDSA44-4",
+      "severity": "low",
+      "status": "open",
+      "title": "No standing test suite in this module; interop evidence is from ad hoc review probes",
+      "files": [
+        "service.json"
+      ],
+      "evidence": "The module has no tests/ directory at the reviewed commit; native boundary behavior was verified through temporary review probes (desktop_run c9bac0398b3f4b3842ff3f53bca8db6be4ee: 6 native checks through the public API) and the cross-implementation matrix (desktop_run 67fe2b2d8745c70c4e3b3573feb29c301ca2: noble and native ML-DSA-44 signatures verify in both directions); compilation cleanliness comes from desktop_run 930870bc8f4b9bbecc94686eb9922e2324e2 (-Wall -Wextra for all four module C providers). The probe files were removed after review, so nothing re-runs this coverage automatically.",
+      "recommendation": "Add a standing suite like modules/oqs/tests when this module takes on envelope traffic; owner or parent decision on scope and fixture maintenance."
+    },
+    {
+      "id": "MLDSA44-5",
+      "severity": "info",
+      "status": "accepted",
+      "title": "FIPS 204 errata items are provider-internal and were not compared line by line",
+      "files": [
+        "openssl.c",
+        "web.ts"
+      ],
+      "evidence": "FIPS 204 has an errata planning note dated 2026-07-31. Whether OpenSSL 3.5.10 and @noble/post-quantum 0.7.1 incorporate those errata items was not verified line by line (a recorded comparison gap); pinned provider behavior is instead fixed by the interop fixtures and the digests in this report.",
+      "recommendation": "Track provider releases against NIST errata publications and re-pin deliberately; keep the distinction between the standard, its errata and the pinned implementations."
+    }
+  ],
+  "limitations": [
+    "Review covers this module's maintained source only; tests are supplementary evidence, not audited security source.",
+    "OpenSSL 3.5.10 and @noble/post-quantum 0.7.1 internals were not line-audited; they are pinned dependencies verified at this module's boundary.",
+    "FIPS 204 errata (2026-07-31) items are provider-internal; incorporation into OpenSSL 3.5.10 and @noble/post-quantum 0.7.1 was not verified line by line (comparison gap); behavior is pinned by interop evidence.",
+    "NIST IR 8547 facts and the CNSA 2.0/CSfC status rest on the coordinator's official-page evidence of 2026-12-08; the NSA September 2026 FAQ fetch returned 403 and annex documents were used instead of the full FAQ.",
+    "No side-channel, timing, fuzzing or penetration testing was performed; no exploit or reproduction work, per audit scope.",
+    "Internal authored review only; no claim of an external independent audit.",
+    "The mesh envelope, key persistence and transport layers are outside this module and were not reviewed."
+  ],
+  "quantum": {
+    "classification": "post-quantum algorithm per final NIST standard; implementation not FIPS-validated",
+    "algorithms": [
+      "ML-DSA-44 (FIPS 204)"
+    ],
+    "notes": "ML-DSA-44 is mathematically post-quantum under FIPS 204 (published 2024-08-13; the 2026-07-31 errata planning note corrects details without changing the algorithm). NIST IR 8547 Table 3 rates ML-DSA-44 at security category 2, dropping to category 1 when the approved RBG strength is below 192 bits, so the random source strength affects the claimed category. CNSA 2.0 requires ML-DSA-87, so this module is not CNSA 2.0 compliant. Implementation assurance is separate from the mathematics: the native provider uses the OpenSSL default libcrypto provider (EVP_SIGNATURE_fetch 'ML-DSA-44'), not a FIPS-validated module configuration, and @noble/post-quantum 0.7.1 is an auditable JS implementation; neither is a FIPS-validated implementation of ML-DSA-44."
+  },
+  "references": [
+    {
+      "title": "NIST FIPS 204, Module-Lattice-Based Digital Signature Standard",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "NIST Post-Quantum Cryptography Project (FIPS 203/204/205 final; Falcon/FN-DSA and HQC standardization ongoing)",
+      "url": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "NIST IR 8547 (Table 3 RBG strength note for ML-DSA-44; coordinator-fetched official page)",
+      "url": "https://csrc.nist.gov/pubs/ir/8547/final",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "OpenSSL 3.5.10 source (digest-pinned by prepare-android.sh; EVP ML-DSA-44 provider)",
+      "url": "https://www.openssl-library.org/source/",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "@noble/post-quantum 0.7.1 (version inspected from the installed pinned package; root lockfile pin)",
+      "url": "https://github.com/paulmillr/noble-post-quantum",
+      "accessed_at": "2026-12-08"
+    },
+    {
+      "title": "NSA CNSA 2.0 algorithm expectations (September 2026 FAQ fetch returned 403; 2026 CSfC Mobile Access and Key Management annexes confirm ML-KEM-1024/ML-DSA-87; coordinator evidence)",
+      "url": "https://www.nsa.gov/Press-Room/News-Releases/2022/Article-3148990/",
+      "accessed_at": "2026-12-08"
+    }
+  ]
+}
