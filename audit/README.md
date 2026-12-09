@@ -69,3 +69,8 @@ See report.json for the machine-readable list with evidence. Summary:
   ML-DSA-44 signatures verify in both directions.
 - desktop_run 930870bc8f4b9bbecc94686eb9922e2324e2: all four module C providers compile clean with
   -Wall -Wextra against the pinned OpenSSL 3.5.10 headers.
+
+The Android host dependency follow-up reviewed `8bf3d56`.
+The shared host resolves app Java classes through the application class
+loader on native-created threads. The provider source files matched
+their review hashes and the manifest pins match the current cohort.
