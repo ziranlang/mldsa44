@@ -11,7 +11,7 @@
     "web.ts": "e2c7af515025279e6765ed10da13eb780d93f5d7f5b151ae7ba5fb6bcd0341da",
     "service.json": "f1cfbe430c80e305f8e9b6c5e08a6e707d76c7ba3c5c753642c22681b10a5a82",
     "prepare-android.sh": "cc61efc3a26095522d22e8ac2234e13ef9492a1f3080c2b2bd44bf16ef02fe1d",
-    "zx-package.json": "63b850f19bbbad80126f66968a471311ef960f54d967c9dac6084126c8d2795c"
+    "zx-package.json": "1c389f2dbfc214579eaf4eb3d41973057fbeb17f0616c8ac203e87e1348c4529"
   },
   "status": "reviewed-with-findings",
   "findings": [
