@@ -74,3 +74,7 @@ The Android host dependency follow-up reviewed `8bf3d56`.
 The shared host resolves app Java classes through the application class
 loader on native-created threads. The provider source files matched
 their review hashes and the manifest pins match the current cohort.
+
+The package dependency follow-up reviewed `afb1ac6`. The
+manifest aligns the exact dependency commits with the shared C bytes
+revision. The previously reviewed provider source hashes matched.

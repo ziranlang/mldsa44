@@ -11,7 +11,7 @@
     "web.ts": "e2c7af515025279e6765ed10da13eb780d93f5d7f5b151ae7ba5fb6bcd0341da",
     "service.json": "f1cfbe430c80e305f8e9b6c5e08a6e707d76c7ba3c5c753642c22681b10a5a82",
     "prepare-android.sh": "cc61efc3a26095522d22e8ac2234e13ef9492a1f3080c2b2bd44bf16ef02fe1d",
-    "zx-package.json": "25f90fb310bd9ae7296f67a76d027fd617ee1ee1560da803aa37cd2bef2fb2c3"
+    "zx-package.json": "2bf3cb2e02d9a275ce7da0c8bbdaa645e92907d31c291ee607c1d17ee3a6fc6a"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -150,6 +150,15 @@
         "zx-package.json"
       ],
       "scope": "Traced the changed pins (ziran/host) through the current package cohort. The Android host now resolves app Java classes through the application class loader on native-created threads. Peer manifest and review updates preserve the already reviewed provider source hashes."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "afb1ac64d48d13217fe0551302bfb50d074c1464",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Reviewed exact package dependencies ziran/bytes against the Ziran cohort. The shared bytes C implementation retains lowercase hex output and unpadded base64url with canonical trailing-bit checks. All previously reviewed provider source hashes matched."
     }
   ]
 }
