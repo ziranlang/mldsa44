@@ -78,3 +78,9 @@ their review hashes and the manifest pins match the current cohort.
 The package dependency follow-up reviewed `afb1ac6`. The
 manifest aligns the exact dependency commits with the shared C bytes
 revision. The previously reviewed provider source hashes matched.
+
+The SDK follow-up reviewed `0c102bc`. The Text pin preserves the byte-length
+function used by key parsing.
+
+The declaration refresh advances the peer manifest pins for
+ziran/bytes@346b36e1d0ea, ziran/host@3e9b517b8be8, ziran/text@699ee8292af7.
