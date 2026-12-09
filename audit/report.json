@@ -11,7 +11,7 @@
     "web.ts": "e2c7af515025279e6765ed10da13eb780d93f5d7f5b151ae7ba5fb6bcd0341da",
     "service.json": "f1cfbe430c80e305f8e9b6c5e08a6e707d76c7ba3c5c753642c22681b10a5a82",
     "prepare-android.sh": "cc61efc3a26095522d22e8ac2234e13ef9492a1f3080c2b2bd44bf16ef02fe1d",
-    "zx-package.json": "5d962b32de7f89c8d96e8bcb701aa3a4d6ff16eb6f76b61ffcafe1b605c546c7"
+    "zx-package.json": "c5e3f2334e060db54513a9fee1255ac28c214d85945fa053a9c315da61567d18"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -132,6 +132,15 @@
         "zx-package.json"
       ],
       "scope": "Compared the fixed dependency revisions with the local Tao package cohort for ziran/bytes, ziran/host, ziran/text. Newly listed assets are the module source review and its report."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "ccf75c8639657e68c1040871bd7f3586bbeb3e98",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the changed manifest pins against the exact registered Tao cohort commits for ziran/host. Other source fingerprints match the preceding review."
     }
   ]
 }
