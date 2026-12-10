@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "ziran/mldsa44",
-  "description": "Generic Tao mldsa44 module for portable ZX applications.",
+  "description": "ML-DSA-44 post-quantum keys, signatures and verification.",
   "entries": {
     "keys": {
       "source": "keys.ts",
