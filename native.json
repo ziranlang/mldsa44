@@ -1,0 +1,15 @@
+{
+  "register": "zx_mldsa44_register",
+  "native": {
+    "sources": ["openssl.c"],
+    "packages": ["libcrypto >= 3.5.0"]
+  },
+  "android": {
+    "sources": ["openssl.c"],
+    "packages": ["libcrypto >= 3.5.0"]
+  },
+  "web": {
+    "sources": ["openssl.c"],
+    "packages": ["openssl"]
+  }
+}
