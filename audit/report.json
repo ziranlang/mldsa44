@@ -10,7 +10,7 @@
     "native.json": "34154d0ad9eb8697be30d7b1a2a39ff6e59ea928d1b2959b2e1ba36ea9e6efa9",
     "openssl.c": "16ff6328bf861f4cc40581159efbeca454ff68ba2c9cbe51727dc190e7437ef6",
     "prepare-android.sh": "cc61efc3a26095522d22e8ac2234e13ef9492a1f3080c2b2bd44bf16ef02fe1d",
-    "zx-package.json": "06511fcabf91024cf271a32487f92bf58374532933032a1af6f8482d076acd5d"
+    "zx-package.json": "4bbd68bc6d12497cbd0d6088792ecbf2a83ad93977c2fd745f52fff1418f7146"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -190,6 +190,15 @@
         "zx-package.json"
       ],
       "scope": "Reviewed the shared C provider imports and the provider-owned signature operation. Public key, expanded private key and signature lengths are checked. The message has a checked UTF-8 byte limit. Successful verification and provider errors remain distinct. The provider clears private key, signature, message and hex scratch copies. Runtime strings retain their normal lifetime. This review did not compare provider internals against FIPS 204 or its errata."
+    },
+    {
+      "reviewed_at": "2026-12-10",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "0f99a2289c9520ed0db638023084223f55f93240",
+      "files": [
+        "zx-package.json"
+      ],
+      "scope": "Compared the manifest with the preceding review. The description is the only changed field. All other reviewed source fingerprints matched."
     }
   ]
 }
