@@ -43,8 +43,7 @@ with the installed NDK. Source/build files remain under ignored
 Android builds resolve only that root's cross-compiled metadata and fail if the
 requested dependency is missing. Apps without a signing import do not need it.
 
-The providers clear their own temporary secret byte buffers. Guest values,
-serialized requests and JavaScript strings can retain copies; neither runtime
-guarantees secure erasure or constant-time execution. Applications own key
-persistence and access. Mesh account IDs and key-file serialization live in
+The shared C provider clears its temporary secret byte buffers. Guest hex
+strings can retain copies for their normal runtime lifetimes. Applications
+own key persistence and access. Mesh account IDs and key-file serialization live in
 `../mesh/keys.ts`, separately from these signing natives.

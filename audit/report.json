@@ -55,7 +55,8 @@
       "status": "open",
       "title": "No standing test suite in this module; interop evidence is from ad hoc review probes",
       "files": [
-        "service.json"
+        "native.json",
+        "openssl.c"
       ],
       "evidence": "The module has no tests/ directory at the reviewed commit; native boundary behavior was verified through temporary review probes (desktop_run c9bac0398b3f4b3842ff3f53bca8db6be4ee: 6 native checks through the public API) and the cross-implementation matrix (desktop_run 67fe2b2d8745c70c4e3b3573feb29c301ca2: noble and native ML-DSA-44 signatures verify in both directions); compilation cleanliness comes from desktop_run 930870bc8f4b9bbecc94686eb9922e2324e2 (-Wall -Wextra for all four module C providers). The probe files were removed after review, so nothing re-runs this coverage automatically.",
       "recommendation": "Add a standing suite like modules/oqs/tests when this module takes on envelope traffic; owner or parent decision on scope and fixture maintenance."
@@ -66,8 +67,9 @@
       "status": "accepted",
       "title": "FIPS 204 errata items are provider-internal and were not compared line by line",
       "files": [
+        "native.json",
         "openssl.c",
-        "web.ts"
+        "prepare-android.sh"
       ],
       "evidence": "The shared C path uses OpenSSL ML-DSA-44. This review checks invocation and boundary handling. It did not inspect how the provider incorporates the listed FIPS 204 errata.",
       "recommendation": "Track provider releases against NIST errata publications and re-pin deliberately; keep the distinction between the standard, its errata and the pinned implementations."
@@ -75,8 +77,8 @@
   ],
   "limitations": [
     "Review covers this module's maintained source only; tests are supplementary evidence, not audited security source.",
-    "OpenSSL 3.5.10 and @noble/post-quantum 0.7.1 internals were not line-audited; they are pinned dependencies verified at this module's boundary.",
-    "FIPS 204 errata (2026-07-31) items are provider-internal; incorporation into OpenSSL 3.5.10 and @noble/post-quantum 0.7.1 was not verified line by line (comparison gap); behavior is pinned by interop evidence.",
+    "The scope covered OpenSSL integration and excluded libcrypto internals. The earlier interoperability probe used @noble/post-quantum 0.7.1 as a separate implementation.",
+    "The review did not map the FIPS 204 errata published on 2026-07-31 to the OpenSSL 3.5.10 provider source. Earlier interoperability confirms the exercised signature operations at the boundary.",
     "NIST IR 8547 facts and the CNSA 2.0/CSfC status rest on the coordinator's official-page evidence of 2026-12-08; the NSA September 2026 FAQ fetch returned 403 and annex documents were used instead of the full FAQ.",
     "No side-channel, timing, fuzzing or penetration testing was performed; no exploit or reproduction work, per audit scope.",
     "Internal authored review only; no claim of an external independent audit.",
@@ -87,7 +89,7 @@
     "algorithms": [
       "ML-DSA-44 (FIPS 204)"
     ],
-    "notes": "ML-DSA-44 is mathematically post-quantum under FIPS 204 (published 2024-08-13; the 2026-07-31 errata planning note corrects details without changing the algorithm). NIST IR 8547 Table 3 rates ML-DSA-44 at security category 2, dropping to category 1 when the approved RBG strength is below 192 bits, so the random source strength affects the claimed category. CNSA 2.0 requires ML-DSA-87, so this module is not CNSA 2.0 compliant. Implementation assurance is separate from the mathematics: the native provider uses the OpenSSL default libcrypto provider (EVP_SIGNATURE_fetch 'ML-DSA-44'), not a FIPS-validated module configuration, and @noble/post-quantum 0.7.1 is an auditable JS implementation; neither is a FIPS-validated implementation of ML-DSA-44."
+    "notes": "ML-DSA-44 is mathematically post-quantum under FIPS 204 (published 2024-08-13; the 2026-07-31 errata planning note corrects details without changing the algorithm). NIST IR 8547 Table 3 rates ML-DSA-44 at security category 2, dropping to category 1 when the approved RBG strength is below 192 bits, so the random source strength affects the claimed category. CNSA 2.0 requires ML-DSA-87, so this module is not CNSA 2.0 compliant. Linux, Android and WebAssembly use the shared C provider with the OpenSSL default libcrypto configuration (EVP_SIGNATURE_fetch 'ML-DSA-44'). Earlier interoperability evidence used @noble/post-quantum 0.7.1 as a separate implementation."
   },
   "references": [
     {
@@ -184,8 +186,7 @@
         "keys.ts",
         "native.json",
         "openssl.c",
-        "service.json",
-        "web.ts",
+        "prepare-android.sh",
         "zx-package.json"
       ],
       "scope": "Reviewed the shared C provider imports and the provider-owned signature operation. Public key, expanded private key and signature lengths are checked. The message has a checked UTF-8 byte limit. Successful verification and provider errors remain distinct. The provider clears private key, signature, message and hex scratch copies. Runtime strings retain their normal lifetime. This review did not compare provider internals against FIPS 204 or its errata."

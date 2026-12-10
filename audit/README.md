@@ -1,7 +1,10 @@
 # ML-DSA-44 source security audit
 
 Source follow-up at `c28aac1`. Reviewed the shared C provider imports and
-the provider-owned signature operation. Public key, expanded private key and
+the provider-owned signature operation on Linux, Android and WebAssembly.
+Current fingerprints in `report.json` cover `keys.ts`, `native.json`,
+`openssl.c`, `prepare-android.sh` and `zx-package.json`.
+Public key, expanded private key and
 signature lengths are checked. The message has a checked UTF-8 byte limit.
 Successful verification and provider errors remain distinct. The provider
 clears private key, signature, message and hex scratch copies. Runtime
@@ -17,9 +20,9 @@ independent audit and makes no such claim.
 
 ## Scope and method
 
-Reviewed files (SHA-256 in report.json): keys.ts, openssl.c, web.ts,
-service.json, prepare-android.sh, zx-package.json at commit
-e3f282a311a58e764683fccb7cf0e88f4afddc2a. The review covered the native,
+Files reviewed at `e3f282a311a58e764683fccb7cf0e88f4afddc2a` were `keys.ts`,
+`openssl.c`, `web.ts`, `service.json`, `prepare-android.sh` and
+`zx-package.json`. The review covered the native,
 browser and Android provider boundaries, request parsing and length limits,
 key handling and cleansing, dependency pinning and the algorithm level.
 
@@ -41,26 +44,24 @@ See report.json for the machine-readable list with evidence. Summary:
   decode in openssl.c), while modules/oqs reports the same input as
   valid:false. Both are safe; the divergence matters to shared envelope code
   and is left for the parent to normalize deliberately.
-- MLDSA44-2 (low, accepted): hex transport and JS strings retain secret
-  copies that cannot be zeroized; the native provider cleanses its private
-  key, signature and message buffers and the browser provider wipes its byte
-  arrays, but strings persist until garbage collection. Documented in the
-  module README.
+- MLDSA44-2 (low, accepted): guest hex strings can retain secret copies for
+  their normal runtime lifetimes. The shared C provider cleanses private key,
+  signature, message and hex scratch buffers.
 - MLDSA44-3 (low, accepted): prepare-android.sh selects the newest installed
   NDK instead of pinning a revision. The OpenSSL 3.5.10 archive is
   digest-pinned and verified before extraction.
 - MLDSA44-4 (low, open): no standing test suite ships with this module; the
   interop and boundary evidence above comes from review probes that were
   removed after the audit.
-- MLDSA44-5 (info, accepted): FIPS 204 errata (2026-07-31) items are
-  provider-internal; whether the pinned OpenSSL and Noble versions incorporate
-  them was not verified line by line (a recorded comparison gap).
+- MLDSA44-5 (info, accepted): the FIPS 204 errata comparison remains open at
+  the provider-internals level. Source review covers the call boundary with
+  OpenSSL. The historical Noble probe covers signature interoperability.
 
 ## Exclusions
 
-- Third-party internals (OpenSSL 3.5.10, @noble/post-quantum 0.7.1) were not
-  line-audited; they are pinned dependencies verified behaviorally at this
-  integration boundary.
+- The scope covered the OpenSSL integration boundary and excluded libcrypto
+  internals. The earlier interoperability probe used `@noble/post-quantum`
+  0.7.1 as the independent peer.
 - No side-channel, timing, fuzzing or penetration testing was performed; the
   owner scoped this audit to source review with safe accepted/rejected
   coverage.
