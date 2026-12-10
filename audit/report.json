@@ -3,15 +3,14 @@
   "module": "mldsa44",
   "audit_kind": "source-review",
   "reviewer": "Codex-assisted internal review",
-  "reviewed_at": "2026-12-08",
+  "reviewed_at": "2026-12-09",
   "source_commit": "e3f282a311a58e764683fccb7cf0e88f4afddc2a",
   "source_files": {
-    "keys.ts": "079d97a9429fd2894aabb6e9cb811e7c368ef110989bca40bc1589d2efa0698c",
-    "openssl.c": "b6177f5a03d54ffa4b44d94e1be467a207920f054d9a622f0cb567a5222850b3",
+    "keys.ts": "2e2211cd902ad294e3098fbc605babb86f6a9ff0b580f3df915df2e8ef1fecdc",
+    "native.json": "34154d0ad9eb8697be30d7b1a2a39ff6e59ea928d1b2959b2e1ba36ea9e6efa9",
+    "openssl.c": "16ff6328bf861f4cc40581159efbeca454ff68ba2c9cbe51727dc190e7437ef6",
     "prepare-android.sh": "cc61efc3a26095522d22e8ac2234e13ef9492a1f3080c2b2bd44bf16ef02fe1d",
-    "service.json": "f1cfbe430c80e305f8e9b6c5e08a6e707d76c7ba3c5c753642c22681b10a5a82",
-    "web.ts": "e2c7af515025279e6765ed10da13eb780d93f5d7f5b151ae7ba5fb6bcd0341da",
-    "zx-package.json": "210883c3993bc0080872e63a6eb86d164636408c714c93475796ba7ef65e8fb8"
+    "zx-package.json": "06511fcabf91024cf271a32487f92bf58374532933032a1af6f8482d076acd5d"
   },
   "status": "reviewed-with-findings",
   "findings": [
@@ -24,20 +23,19 @@
         "keys.ts",
         "openssl.c"
       ],
-      "evidence": "keys.ts verify() rejects a signature that is not exactly 4,840 hex characters with {ok:false,error:'request'} before any provider call; openssl.c sets error='request' (line 141) and decode() requires the exact 2,420-byte length (line 48 length check, line 146-147 signature decode), so a wrong-length signature is a request failure rather than a verification result. A correct-length forged signature correctly yields {ok:true,valid:false} (EVP_PKEY_verify branch). The modules/oqs provider instead maps any 0..2,420-byte signature to valid:false (recorded there as OQS-2); the divergence was confirmed by the native boundary probe (desktop_run c9bac0398b3f4b3842ff3f53bca8db6be4ee). Both semantics are safe individually, but shared envelope code cannot treat the two ML-DSA-44 providers interchangeably.",
+      "evidence": "The C binding rejects a wrong-width or malformed signature during its exact hex decode. A provider verification mismatch returns valid:false. The OQS module has a different reply contract for wrong-width input.",
       "recommendation": "Parent decision: normalize the two ML-DSA-44 modules' verify semantics in one deliberate change, or keep both documented and normalize at the mesh envelope layer. No unilateral change was made from this audit."
     },
     {
       "id": "MLDSA44-2",
       "severity": "low",
       "status": "accepted",
-      "title": "Secret material persists in JavaScript strings and serialized requests",
+      "title": "Runtime strings retain private key material",
       "files": [
         "keys.ts",
-        "web.ts",
         "openssl.c"
       ],
-      "evidence": "Guest secrets travel as hex strings inside JSON requests (keys.ts invoke/sign/verify); the browser provider wipes its internal Uint8Array buffers in finally blocks (priv, sig, message) but the request and reply strings remain until garbage collection. cleanse()-style erasure does not exist for JS strings. The native provider cleanses the expanded private key, signature and message buffers on every exit path (OPENSSL_cleanse at the done label), and the browser provider zeroes the same byte arrays. README.md documents the same limitation.",
+      "evidence": "The shared C native decodes private key hex into a cleansed fixed-width buffer. The argument and generated private key remain normal runtime strings with their own lifetimes.",
       "recommendation": "Documented runtime limitation; keep long-lived secrets in guest arrays and erase them before release. Matches OQS-3 in modules/oqs."
     },
     {
@@ -71,7 +69,7 @@
         "openssl.c",
         "web.ts"
       ],
-      "evidence": "FIPS 204 has an errata planning note dated 2026-07-31. Whether OpenSSL 3.5.10 and @noble/post-quantum 0.7.1 incorporate those errata items was not verified line by line (a recorded comparison gap); pinned provider behavior is instead fixed by the interop fixtures and the digests in this report.",
+      "evidence": "The shared C path uses OpenSSL ML-DSA-44. This review checks invocation and boundary handling. It did not inspect how the provider incorporates the listed FIPS 204 errata.",
       "recommendation": "Track provider releases against NIST errata publications and re-pin deliberately; keep the distinction between the standard, its errata and the pinned implementations."
     }
   ],
@@ -177,6 +175,20 @@
         "zx-package.json"
       ],
       "scope": "Checked the peer versions ziran/bytes@346b36e1d0ea, ziran/host@3e9b517b8be8, ziran/text@699ee8292af7 against the corrected SDK declarations at adf393fc3769. Existing provider source hashes remain covered by their preceding reviews."
+    },
+    {
+      "reviewed_at": "2026-12-09",
+      "reviewer": "Codex-assisted internal review",
+      "source_commit": "c28aac115e7cca286ef3f12e3d1f903d5e2824f7",
+      "files": [
+        "keys.ts",
+        "native.json",
+        "openssl.c",
+        "service.json",
+        "web.ts",
+        "zx-package.json"
+      ],
+      "scope": "Reviewed the shared C provider imports and the provider-owned signature operation. Public key, expanded private key and signature lengths are checked. The message has a checked UTF-8 byte limit. Successful verification and provider errors remain distinct. The provider clears private key, signature, message and hex scratch copies. Runtime strings retain their normal lifetime. This review did not compare provider internals against FIPS 204 or its errata."
     }
   ]
 }

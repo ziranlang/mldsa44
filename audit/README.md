@@ -1,5 +1,15 @@
 # ML-DSA-44 source security audit
 
+Source follow-up at `c28aac1`. Reviewed the shared C provider imports and
+the provider-owned signature operation. Public key, expanded private key and
+signature lengths are checked. The message has a checked UTF-8 byte limit.
+Successful verification and provider errors remain distinct. The provider
+clears private key, signature, message and hex scratch copies. Runtime
+strings retain their normal lifetime. This review did not compare provider
+internals against FIPS 204 or its errata.
+
+## Earlier provider review
+
 An internal authored source review of this module, kept separate from tests,
 benchmarks and self-reporting. It records what was reviewed, the findings with
 line and run evidence, and the limits of the review. This is not an external
