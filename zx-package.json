@@ -1,5 +1,6 @@
 {
   "format": 1,
+  "imageFormat": "ZX04",
   "name": "ziran/mldsa44",
   "license": "BSD-3-Clause",
   "description": "ML-DSA-44 post-quantum keys, signatures and verification.",
