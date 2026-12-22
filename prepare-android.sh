@@ -33,6 +33,8 @@ for abi in ${ZIRAN_ANDROID_ABIS:-armeabi-v7a arm64-v8a}; do
     case "$abi" in
         armeabi-v7a) target=android-arm ;;
         arm64-v8a) target=android-arm64 ;;
+        x86) target=android-x86 ;;
+        x86_64) target=android-x86_64 ;;
         *) echo "unsupported Android ABI: $abi" >&2; exit 1 ;;
     esac
     mkdir -p "$cache/$abi"
