@@ -9,7 +9,7 @@
     "keys.ts": "2e2211cd902ad294e3098fbc605babb86f6a9ff0b580f3df915df2e8ef1fecdc",
     "native.json": "34154d0ad9eb8697be30d7b1a2a39ff6e59ea928d1b2959b2e1ba36ea9e6efa9",
     "openssl.c": "16ff6328bf861f4cc40581159efbeca454ff68ba2c9cbe51727dc190e7437ef6",
-    "prepare-android.sh": "cc61efc3a26095522d22e8ac2234e13ef9492a1f3080c2b2bd44bf16ef02fe1d",
+    "prepare-android.sh": "33aa5af3d0438391b23c4d4907ad591d9edd014b152faf3c79a63069873e9f92",
     "zx-package.json": "4bbd68bc6d12497cbd0d6088792ecbf2a83ad93977c2fd745f52fff1418f7146"
   },
   "status": "reviewed-with-findings",
@@ -199,6 +199,15 @@
         "zx-package.json"
       ],
       "scope": "Compared the manifest with the preceding review. The description is the only changed field. All other reviewed source fingerprints matched."
+    },
+    {
+      "reviewed_at": "2026-12-22",
+      "reviewer": "Claude, internal review",
+      "source_commit": "b053fd520500a8dacc3164327966f005a00b1de6",
+      "files": [
+        "prepare-android.sh"
+      ],
+      "scope": "Two targets were added: x86 (android-x86) and x86_64 (android-x86_64). Version, archive digest and Configure options are unchanged. OpenSSL was built for both; the libraries hold objects of the right machine and the ML-DSA functions. No signature was computed on an x86 device."
     }
   ]
 }
